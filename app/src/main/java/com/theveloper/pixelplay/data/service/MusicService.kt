@@ -1818,8 +1818,24 @@ class MusicService : MediaLibraryService() {
             return null
         }
 
+        // Bluetooth tag override — apply custom title/artist for Bluetooth display
+        val btOverrideEnabled = getSharedPreferences("kwhale_bt_override", MODE_PRIVATE)
+            .getBoolean("enabled", false)
+        val btTemplate = getSharedPreferences("kwhale_bt_override", MODE_PRIVATE)
+            .getString("template", "{artist} - {title}")
+
+        val displayTitle = if (btOverrideEnabled && btTemplate != null && btTemplate.isNotBlank()) {
+            btTemplate
+                .replace("{title}", snapshotItem.title ?: "")
+                .replace("{artist}", snapshotItem.artist ?: "")
+                .replace("{album}", snapshotItem.albumTitle ?: "")
+                .ifBlank { snapshotItem.title }
+        } else {
+            snapshotItem.title
+        }
+
         val metadataBuilder = MediaMetadata.Builder()
-        snapshotItem.title?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setTitle(it) }
+        displayTitle?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setTitle(it) }
         snapshotItem.artist?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setArtist(it) }
         snapshotItem.albumTitle?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setAlbumTitle(it) }
         MediaItemBuilder.externalControllerArtworkUri(this, snapshotItem.artworkUri)

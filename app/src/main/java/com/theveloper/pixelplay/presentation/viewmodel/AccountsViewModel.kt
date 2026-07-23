@@ -28,7 +28,8 @@ enum class ExternalServiceAccount {
     NETEASE,
     QQ_MUSIC,
     NAVIDROME,
-    JELLYFIN
+    JELLYFIN,
+    KWHALE
 }
 
 data class ExternalAccountUiModel(
@@ -52,7 +53,8 @@ class AccountsViewModel @Inject constructor(
     private val neteaseRepository: NeteaseRepository,
     private val qqMusicRepository: QqMusicRepository,
     private val navidromeRepository: NavidromeRepository,
-    private val jellyfinRepository: JellyfinRepository
+    private val jellyfinRepository: JellyfinRepository,
+    private val kwhaleRepository: com.theveloper.pixelplay.data.kwhale.KwhaleRepository
 ) : ViewModel() {
 
     private val loggingOutServices = MutableStateFlow<Set<ExternalServiceAccount>>(emptySet())
@@ -101,6 +103,10 @@ class AccountsViewModel @Inject constructor(
         connected to playlistCount
     }
 
+    private val kwhaleStateFlow = kwhaleRepository.isLoggedIn
+        .map { connected -> connected to 0 }
+        .distinctUntilChanged()
+
     val uiState: StateFlow<AccountsUiState> = combine(
         combine(
             listOf(
@@ -109,7 +115,8 @@ class AccountsViewModel @Inject constructor(
                 neteaseStateFlow,
                 qqMusicStateFlow,
                 navidromeStateFlow,
-                jellyfinStateFlow
+                jellyfinStateFlow,
+                kwhaleStateFlow
             )
         ) { it.toList() },
         loggingOutServices
@@ -120,6 +127,7 @@ class AccountsViewModel @Inject constructor(
         val (qqConnected, qqPlaylistCount) = states[3] as Pair<Boolean, Int>
         val (navidromeConnected, navidromePlaylistCount) = states[4] as Pair<Boolean, Int>
         val (jellyfinConnected, jellyfinPlaylistCount) = states[5] as Pair<Boolean, Int>
+        val (kwhaleConnected, _) = states[6] as Pair<Boolean, Int>
 
         val connectedAccounts = buildList {
             if (telegramConnected) {
@@ -224,6 +232,19 @@ class AccountsViewModel @Inject constructor(
                     )
                 )
             }
+            if (kwhaleConnected) {
+                add(
+                    ExternalAccountUiModel(
+                        service = ExternalServiceAccount.KWHALE,
+                        title = "KWhale API",
+                        accountLabel = kwhaleRepository.username
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "KWhale API подключён",
+                        syncedContentLabel = "Онлайн поиск и рекомендации",
+                        isLoggingOut = ExternalServiceAccount.KWHALE in activeLogouts
+                    )
+                )
+            }
         }
 
         val disconnectedServices = buildList {
@@ -233,6 +254,7 @@ class AccountsViewModel @Inject constructor(
             if (!qqConnected) add(ExternalServiceAccount.QQ_MUSIC)
             if (!navidromeConnected) add(ExternalServiceAccount.NAVIDROME)
             if (!jellyfinConnected) add(ExternalServiceAccount.JELLYFIN)
+            if (!kwhaleConnected) add(ExternalServiceAccount.KWHALE)
         }
 
         AccountsUiState(
@@ -259,6 +281,7 @@ class AccountsViewModel @Inject constructor(
                         ExternalServiceAccount.QQ_MUSIC -> qqMusicRepository.logout()
                         ExternalServiceAccount.NAVIDROME -> navidromeRepository.logout()
                         ExternalServiceAccount.JELLYFIN -> jellyfinRepository.logout()
+                        ExternalServiceAccount.KWHALE -> kwhaleRepository.logout()
                     }
                 }
             } finally {

@@ -153,7 +153,8 @@ private const val MAX_ALBUM_MULTI_SELECTION = 6
 
 private data class SearchUiSlice(
     val selectedSearchFilter: SearchFilterType = SearchFilterType.ALL,
-    val searchResults: ImmutableList<SearchResultItem> = persistentListOf()
+    val searchResults: ImmutableList<SearchResultItem> = persistentListOf(),
+    val onlineResults: ImmutableList<SearchResultItem> = persistentListOf()
 )
 
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -229,7 +230,8 @@ fun SearchScreen(
             .map { uiState ->
                 SearchUiSlice(
                     selectedSearchFilter = uiState.selectedSearchFilter,
-                    searchResults = uiState.searchResults
+                    searchResults = uiState.searchResults,
+                    onlineResults = uiState.onlineSearchResults
                 )
             }
             .distinctUntilChanged()
@@ -260,6 +262,8 @@ fun SearchScreen(
         playerViewModel.performSearch(searchQuery)
     }
     val searchResults = searchUiState.searchResults
+    val onlineResults = searchUiState.onlineResults
+    val acquireStatuses by playerViewModel.onlineAcquireStatuses.collectAsStateWithLifecycle()
     val handleSongMoreOptionsClick: (Song) -> Unit = { song ->
         playerViewModel.selectSongForInfo(song)
         showSongInfoBottomSheet = true
@@ -562,11 +566,22 @@ fun SearchScreen(
                                 SearchFilterChip(SearchFilterType.ALBUMS, currentFilter, playerViewModel)
                                 SearchFilterChip(SearchFilterType.ARTISTS, currentFilter, playerViewModel)
                                 SearchFilterChip(SearchFilterType.PLAYLISTS, currentFilter, playerViewModel)
+                                SearchFilterChip(SearchFilterType.ONLINE, currentFilter, playerViewModel)
                             }
                         }
                         Box(modifier = Modifier.fillMaxSize()) {
+                            val displayResults = remember(searchResults, onlineResults, currentFilter) {
+                                when (currentFilter) {
+                                    SearchFilterType.ALL -> searchResults + onlineResults
+                                    SearchFilterType.ONLINE -> onlineResults
+                                    SearchFilterType.SONGS -> searchResults.filterIsInstance<SearchResultItem.SongItem>()
+                                    SearchFilterType.ALBUMS -> searchResults.filterIsInstance<SearchResultItem.AlbumItem>()
+                                    SearchFilterType.ARTISTS -> searchResults.filterIsInstance<SearchResultItem.ArtistItem>()
+                                    SearchFilterType.PLAYLISTS -> searchResults.filterIsInstance<SearchResultItem.PlaylistItem>()
+                                }
+                            }
                             Crossfade(
-                                targetState = searchResults.isEmpty(),
+                                targetState = displayResults.isEmpty(),
                                 animationSpec = tween(durationMillis = 190),
                                 label = "search_results_fade"
                             ) { isEmpty ->
@@ -577,7 +592,7 @@ fun SearchScreen(
                                     )
                                 } else {
                                     SearchResultsList(
-                                        results = searchResults,
+                                        results = displayResults,
                                         searchQuery = searchQuery,
                                         playerViewModel = playerViewModel,
                                         onItemSelected = {
@@ -639,7 +654,8 @@ fun SearchScreen(
                                         },
                                         getPlaylistSelectionIndex = { playlistId ->
                                             playlistSelectionState.getSelectionIndex(playlistId)
-                                        }
+                                        },
+                                        acquireStatuses = acquireStatuses
                                     )
                                 }
                             }
@@ -1091,7 +1107,8 @@ fun SearchResultsList(
     getAlbumSelectionIndex: (Long) -> Int? = { null },
     onPlaylistLongPress: (Playlist) -> Unit = {},
     onPlaylistSelectionToggle: (Playlist) -> Unit = {},
-    getPlaylistSelectionIndex: (String) -> Int? = { null }
+    getPlaylistSelectionIndex: (String) -> Int? = { null },
+    acquireStatuses: Map<String, String> = emptyMap()
 ) {
     val localDensity = LocalDensity.current
     val playerStableState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
@@ -1115,6 +1132,9 @@ fun SearchResultsList(
                 is SearchResultItem.AlbumItem -> SearchFilterType.ALBUMS
                 is SearchResultItem.ArtistItem -> SearchFilterType.ARTISTS
                 is SearchResultItem.PlaylistItem -> SearchFilterType.PLAYLISTS
+                is SearchResultItem.OnlineTrackItem -> SearchFilterType.ONLINE
+                is SearchResultItem.OnlineAlbumItem -> SearchFilterType.ONLINE
+                is SearchResultItem.OnlineArtistItem -> SearchFilterType.ONLINE
             }
         }
     }
@@ -1149,7 +1169,8 @@ fun SearchResultsList(
         SearchFilterType.SONGS,
         SearchFilterType.ALBUMS,
         SearchFilterType.ARTISTS,
-        SearchFilterType.PLAYLISTS
+        SearchFilterType.PLAYLISTS,
+        SearchFilterType.ONLINE
     )
 
     val imePadding = WindowInsets.ime.getBottom(localDensity).dp
@@ -1180,6 +1201,7 @@ fun SearchResultsList(
                             SearchFilterType.ALBUMS -> "Albums"
                             SearchFilterType.ARTISTS -> "Artists"
                             SearchFilterType.PLAYLISTS -> "Playlists"
+                            SearchFilterType.ONLINE -> "Online"
                             else -> "Results"
                         }
                     )
@@ -1194,6 +1216,9 @@ fun SearchResultsList(
                             is SearchResultItem.AlbumItem -> "album_${item.album.id}"
                             is SearchResultItem.ArtistItem -> "artist_${item.artist.id}"
                             is SearchResultItem.PlaylistItem -> "playlist_${item.playlist.id}_${index}"
+                            is SearchResultItem.OnlineTrackItem -> "online_track_${item.track.provider}_${item.track.providerId}"
+                            is SearchResultItem.OnlineAlbumItem -> "online_album_${item.album.source}_${item.album.albumId}"
+                            is SearchResultItem.OnlineArtistItem -> "online_artist_${item.artist.source}_${item.artist.artistId}"
                         }
                     },
                     contentType = { index ->
@@ -1202,6 +1227,9 @@ fun SearchResultsList(
                             is SearchResultItem.AlbumItem -> "search_album"
                             is SearchResultItem.ArtistItem -> "search_artist"
                             is SearchResultItem.PlaylistItem -> "search_playlist"
+                            is SearchResultItem.OnlineTrackItem -> "online_track"
+                            is SearchResultItem.OnlineAlbumItem -> "online_album"
+                            is SearchResultItem.OnlineArtistItem -> "online_artist"
                         }
                     }
                 ) { index ->
@@ -1331,6 +1359,23 @@ fun SearchResultsList(
                                     onSelectionToggle = { onPlaylistSelectionToggle(item.playlist) }
                                 )
                             }
+                            is SearchResultItem.OnlineTrackItem ->
+                                com.theveloper.pixelplay.presentation.kwhale.OnlineTrackTile(
+                                    track = item.track,
+                                    status = acquireStatuses["${item.track.provider}:${item.track.providerId}"],
+                                    onPlayClick = { playerViewModel.playOnlineTrack(item.track) },
+                                    onDownloadClick = { playerViewModel.acquireOnlineTrack(item.track) }
+                                )
+                            is SearchResultItem.OnlineAlbumItem ->
+                                com.theveloper.pixelplay.presentation.kwhale.OnlineAlbumTile(
+                                    album = item.album,
+                                    onClick = { navController.navigate("online_album/${item.album.source}/${item.album.albumId}") }
+                                )
+                            is SearchResultItem.OnlineArtistItem ->
+                                com.theveloper.pixelplay.presentation.kwhale.OnlineArtistTile(
+                                    artist = item.artist,
+                                    onClick = { navController.navigate("online_artist/${item.artist.source}/${item.artist.artistId}") }
+                                )
                         }
                     }
                 }
@@ -1708,6 +1753,7 @@ fun SearchFilterChip(
         SearchFilterType.ALBUMS -> R.string.library_tab_albums
         SearchFilterType.ARTISTS -> R.string.library_tab_artists
         SearchFilterType.PLAYLISTS -> R.string.library_tab_playlists
+        SearchFilterType.ONLINE -> R.string.search_filter_online
     }
 
     FilterChip(

@@ -2,12 +2,16 @@ package com.theveloper.pixelplay.presentation.navidrome.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkManager
 import com.theveloper.pixelplay.data.navidrome.NavidromeRepository
+import com.theveloper.pixelplay.data.worker.NavidromeSyncWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 sealed interface NavidromeLoginState {
@@ -19,7 +23,8 @@ sealed interface NavidromeLoginState {
 
 @HiltViewModel
 class NavidromeLoginViewModel @Inject constructor(
-    private val repository: NavidromeRepository
+    private val repository: NavidromeRepository,
+    private val workManager: WorkManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<NavidromeLoginState>(NavidromeLoginState.Idle)
@@ -34,7 +39,16 @@ class NavidromeLoginViewModel @Inject constructor(
             val result = repository.login(serverUrl, username, password)
 
             _state.value = result.fold(
-                onSuccess = { NavidromeLoginState.Success(it) },
+                onSuccess = { username ->
+                    // Auto-sync library from Navidrome
+                    workManager.enqueueUniqueWork(
+                        "navidrome_sync_all",
+                        ExistingWorkPolicy.REPLACE,
+                        NavidromeSyncWorker.startAllSync()
+                    )
+                    Timber.d("Navidrome library sync started after login")
+                    NavidromeLoginState.Success(username)
+                },
                 onFailure = { NavidromeLoginState.Error(it.message ?: "Login failed") }
             )
         }

@@ -6,9 +6,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +25,8 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notes
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.runtime.*
@@ -49,7 +53,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Repeat
@@ -163,6 +169,11 @@ private fun EditSongContent(
 ) {
     var title by remember { mutableStateOf(song.title) }
     var artist by remember { mutableStateOf(song.displayArtist) }
+    var artists by remember { mutableStateOf(
+        if (song.artists.isNotEmpty()) song.artists.map { it.name }
+        else listOf(song.displayArtist).filter { it.isNotBlank() }
+    ) }
+    var newArtistInput by remember { mutableStateOf("") }
     var album by remember { mutableStateOf(song.album) }
     var albumArtist by remember { mutableStateOf(song.albumArtist ?: "") }
     var composer by remember { mutableStateOf("") }
@@ -190,6 +201,8 @@ private fun EditSongContent(
     LaunchedEffect(song) {
         title = song.title
         artist = song.displayArtist
+        artists = if (song.artists.isNotEmpty()) song.artists.map { it.name } else listOf(song.displayArtist).filter { it.isNotBlank() }
+        newArtistInput = ""
         album = song.album
         albumArtist = song.albumArtist ?: ""
         composer = ""
@@ -379,7 +392,7 @@ private fun EditSongContent(
                 }
             }
 
-            // --- Campo de Artista ---
+            // --- Campo de Artista (multi-artist chip editor) ---
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -388,16 +401,69 @@ private fun EditSongContent(
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelLarge
                     )
-                    OutlinedTextField(
-                        value = artist,
-                        colors = textFieldColors,
-                        shape = textFieldShape,
-                        onValueChange = { artist = it },
-                        placeholder = { Text(stringResource(R.string.edit_song_field_artist)) },
-                        leadingIcon = { Icon(Icons.Rounded.Person, tint = MaterialTheme.colorScheme.primary, contentDescription = stringResource(R.string.edit_song_field_artist)) },
+                    // Artist chips
+                    if (artists.isNotEmpty()) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            artists.forEachIndexed { index, name ->
+                                InputChip(
+                                    selected = false,
+                                    onClick = {},
+                                    label = { Text(name) },
+                                    trailingIcon = {
+                                        Icon(
+                                            Icons.Rounded.Close,
+                                            contentDescription = "Remove",
+                                            modifier = Modifier
+                                                .size(16.dp)
+                                                .clickable { artists = artists.filterIndexed { i, _ -> i != index } }
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    // Add artist input
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = newArtistInput,
+                            colors = textFieldColors,
+                            shape = textFieldShape,
+                            onValueChange = { newArtistInput = it },
+                            placeholder = { Text(stringResource(R.string.edit_song_field_artist)) },
+                            leadingIcon = { Icon(Icons.Rounded.Person, tint = MaterialTheme.colorScheme.primary, contentDescription = stringResource(R.string.edit_song_field_artist)) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = {
+                                if (newArtistInput.isNotBlank()) {
+                                    val parts = newArtistInput.trim().split(",", ";", "&", "/", " feat. ", " ft. ")
+                                        .map { it.trim() }
+                                        .filter { it.isNotEmpty() }
+                                    artists = (artists + parts).distinct()
+                                    newArtistInput = ""
+                                }
+                            })
+                        )
+                        IconButton(onClick = {
+                            if (newArtistInput.isNotBlank()) {
+                                val parts = newArtistInput.trim().split(",", ";", "&", "/", " feat. ", " ft. ")
+                                    .map { it.trim() }
+                                    .filter { it.isNotEmpty() }
+                                artists = (artists + parts).distinct()
+                                newArtistInput = ""
+                            }
+                        }) {
+                            Icon(Icons.Rounded.Add, contentDescription = "Add artist")
+                        }
+                    }
                 }
             }
 
@@ -672,7 +738,7 @@ private fun EditSongContent(
                                 val resolvedDiscNumber = discNumber.toIntOrNull()
                                 onSave(
                                     title.trim(),
-                                    artist.trim(),
+                                    artists.joinToString(", "),
                                     album.trim(),
                                     albumArtist.trim(),
                                     composer.trim(),

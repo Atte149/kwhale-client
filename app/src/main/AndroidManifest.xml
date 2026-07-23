@@ -114,6 +114,13 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".presentation.kwhale.auth.KwhaleLoginActivity"
+            android:exported="false"
+            android:label="KWhale Login"
+            android:theme="@style/Theme.PixelPlay"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".presentation.jellyfin.auth.JellyfinLoginActivity"
             android:exported="false"
             android:label="Jellyfin Login"

@@ -101,6 +101,9 @@ class SearchStateHolder @Inject constructor(
                                         is SearchResultItem.AlbumItem -> 1
                                         is SearchResultItem.ArtistItem -> 2
                                         is SearchResultItem.PlaylistItem -> 3
+                                        is SearchResultItem.OnlineTrackItem -> 4
+                                        is SearchResultItem.OnlineAlbumItem -> 5
+                                        is SearchResultItem.OnlineArtistItem -> 6
                                     }
                                 }
                             )

@@ -95,7 +95,8 @@ class MetadataEditStateHolder @Inject constructor(
     private val libraryStateHolder: LibraryStateHolder,
     private val multiSelectionStateHolder: MultiSelectionStateHolder,
     private val albumArtThemeDao: AlbumArtThemeDao,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val tagOverrideDao: com.theveloper.pixelplay.data.database.TagOverrideDao
 ) {
 
     // MediaStore write-permission request (needed for metadata editing without MANAGE_EXTERNAL_STORAGE).
@@ -184,6 +185,22 @@ class MetadataEditStateHolder @Inject constructor(
         // essentially mirroring logic in ViewModel
         val parsedLyrics = normalizedLyrics?.let { LyricsUtils.parseLyrics(it) }
         val resolvedSongId = resolveSongIdForMetadataEdit(song)
+
+        // For Navidrome/cloud tracks — save to tag override instead of file
+        if (resolvedSongId == null && song.navidromeId != null) {
+            com.theveloper.pixelplay.data.media.TagOverrideResolver.saveOverride(
+                song = song.copy(
+                    title = newTitle,
+                    artist = newArtist,
+                    album = newAlbum,
+                    albumArtist = newAlbumArtist.trim().takeIf { it.isNotBlank() },
+                    genre = newGenre.trim().takeIf { it.isNotBlank() },
+                    trackNumber = newTrackNumber
+                ),
+                dao = tagOverrideDao
+            )
+            return@withContext MetadataEditResult(success = true)
+        }
 
         if (resolvedSongId == null) {
             Log.w("MetadataEditStateHolder", "Cannot edit metadata for non-numeric song id: ${song.id}")

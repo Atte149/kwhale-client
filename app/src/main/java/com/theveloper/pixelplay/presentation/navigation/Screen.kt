@@ -55,4 +55,12 @@ sealed class Screen(val route: String) {
     object NavidromeDashboard : Screen("navidrome_dashboard")
     object JellyfinDashboard : Screen("jellyfin_dashboard")
 
+    object OnlineAlbumDetail : Screen("online_album/{provider}/{albumId}") {
+        fun createRoute(provider: String, albumId: String) = "online_album/$provider/$albumId"
+    }
+    object OnlineArtistDetail : Screen("online_artist/{provider}/{artistId}") {
+        fun createRoute(provider: String, artistId: String) = "online_artist/$provider/$artistId"
+    }
+    object ForYou : Screen("for_you")
+
 }

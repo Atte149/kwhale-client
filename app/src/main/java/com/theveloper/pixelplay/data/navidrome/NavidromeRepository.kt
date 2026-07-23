@@ -390,14 +390,19 @@ class NavidromeRepository @Inject constructor(
             try {
                 Timber.d("$TAG: Syncing library songs from server")
                 val allSongs = mutableListOf<NavidromeSong>()
-                val pageSize = 500
+                val pageSize = 20
                 
                 onProgress?.invoke(0.1f, context.getString(R.string.cloud_sync_status_fetching_albums))
                 val fetchedAlbums = fetchAllAlbums(pageSize)
 
+                if (fetchedAlbums.isEmpty()) {
+                    Timber.w("$TAG: Failed to fetch albums from server (timeout or error)")
+                    return@withContext Result.failure(Exception("Failed to fetch albums from server"))
+                }
+
                 // Fetch songs for each album in parallel
                 val totalAlbums = fetchedAlbums.size
-                val concurrencyLimit = 5
+                val concurrencyLimit = 2
                 val semaphore = Semaphore(concurrencyLimit)
                 val processedCount = AtomicInteger(0)
 
@@ -435,9 +440,8 @@ class NavidromeRepository @Inject constructor(
                 allSongs.addAll(albumSongLists.flatten())
 
                 if (allSongs.isEmpty()) {
-                    Timber.d("$TAG: No library songs found on server")
-                    onProgress?.invoke(1f, context.getString(R.string.cloud_sync_status_no_songs_found))
-                    return@withContext Result.success(0)
+                    Timber.w("$TAG: Fetched ${fetchedAlbums.size} albums but 0 songs — server may be overloaded")
+                    return@withContext Result.failure(Exception("Server returned 0 songs from ${fetchedAlbums.size} albums"))
                 }
 
                 onProgress?.invoke(

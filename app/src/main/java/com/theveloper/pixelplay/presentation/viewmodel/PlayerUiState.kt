@@ -63,5 +63,6 @@ data class PlayerUiState(
     val hideLocalMedia: Boolean = false,
     val showQueueItemUndoBar: Boolean = false,
     val lastRemovedQueueSong: Song? = null,
-    val lastRemovedQueueIndex: Int = -1
+    val lastRemovedQueueIndex: Int = -1,
+    val onlineSearchResults: ImmutableList<SearchResultItem> = persistentListOf()
 )

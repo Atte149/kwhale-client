@@ -12,7 +12,7 @@ pluginManagement {
     }
 }
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    // foojay-resolver disabled — using local JDK 21
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
@@ -33,5 +33,4 @@ dependencyResolutionManagement {
 rootProject.name = "PixelPlay"
 include(":app")
 include(":shared")
-include(":wear")
-include(":baselineprofile")
+// wear and baselineprofile disabled — not needed for KWhale

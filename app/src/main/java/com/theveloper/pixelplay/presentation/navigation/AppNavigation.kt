@@ -121,11 +121,10 @@ fun AppNavigation(
                 },
             ) {
                 ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
-                    HomeScreen(
-                        navController = navController, 
-                        paddingValuesParent = paddingValues, 
+                    com.theveloper.pixelplay.presentation.kwhale.ForYouScreen(
                         playerViewModel = playerViewModel,
-                        onOpenSidebar = onOpenSidebar
+                        paddingValues = paddingValues,
+                        onSettingsClick = { navController.navigateSafely(Screen.Settings.route) }
                     )
                 }
             }
@@ -491,6 +490,49 @@ fun AppNavigation(
                 ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
                     com.theveloper.pixelplay.presentation.jellyfin.dashboard.JellyfinDashboardScreen(
                         onBack = { navController.popBackStack() }
+                    )
+                }
+            }
+            composable(
+                Screen.OnlineAlbumDetail.route,
+                arguments = listOf(
+                    androidx.navigation.navArgument("provider") { type = androidx.navigation.NavType.StringType },
+                    androidx.navigation.navArgument("albumId") { type = androidx.navigation.NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val provider = backStackEntry.arguments?.getString("provider") ?: ""
+                val albumId = backStackEntry.arguments?.getString("albumId") ?: ""
+                ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
+                    com.theveloper.pixelplay.presentation.kwhale.OnlineAlbumScreen(
+                        provider = provider,
+                        albumId = albumId,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+            }
+            composable(
+                Screen.OnlineArtistDetail.route,
+                arguments = listOf(
+                    androidx.navigation.navArgument("provider") { type = androidx.navigation.NavType.StringType },
+                    androidx.navigation.navArgument("artistId") { type = androidx.navigation.NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val provider = backStackEntry.arguments?.getString("provider") ?: ""
+                val artistId = backStackEntry.arguments?.getString("artistId") ?: ""
+                ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
+                    com.theveloper.pixelplay.presentation.kwhale.OnlineArtistScreen(
+                        provider = provider,
+                        artistId = artistId,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+            }
+            composable(
+                Screen.ForYou.route
+            ) {
+                ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
+                    com.theveloper.pixelplay.presentation.kwhale.ForYouScreen(
+                        onSettingsClick = { navController.navigateSafely(Screen.Settings.route) }
                     )
                 }
             }

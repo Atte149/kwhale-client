@@ -61,6 +61,9 @@
 -keepclassmembers class com.theveloper.pixelplay.data.model.** { *; }
 -keepclassmembers class com.theveloper.pixelplay.domain.model.** { *; }
 
+# KWhale network models — used by Gson reflection, must keep all fields
+-keep class com.theveloper.pixelplay.data.network.kwhale.** { *; }
+
 -keepattributes Signature, InnerClasses, EnclosingMethod, AnnotationDefault, *Annotation*
 
 # Cast framework classes loaded via manifest/reflective entry points.

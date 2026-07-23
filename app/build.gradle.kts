@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.dagger.hilt.android)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.baselineprofile)
+    // alias(libs.plugins.baselineprofile) // disabled — module excluded
     id("kotlin-parcelize")
 }
 
@@ -157,19 +157,13 @@ android {
     }
 }
 
-composeCompiler {
-    // StrongSkipping is now enabled by default.
-}
+ composeCompiler {
+     // StrongSkipping is now enabled by default.
+ }
 
-baselineProfile {
-    // Keep release builds fast to invoke locally, but make generated profiles usable as
-    // startup dex-layout input once they are checked into the app.
-    automaticGenerationDuringBuild = false
-    saveInSrc = true
-    dexLayoutOptimization = true
-}
+ // baselineProfile block removed — plugin disabled
 
-ksp {
+ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
     arg("room.generateKotlin", "true")
@@ -197,7 +191,7 @@ dependencies {
     // Core & Optimization
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.profileinstaller)
-    "baselineProfile"(project(":baselineprofile"))
+    // baselineProfile(project(":baselineprofile")) // disabled — module excluded
 
     // AndroidX & Compose
     implementation(libs.androidx.core.ktx)

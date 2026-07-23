@@ -36,6 +36,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -281,10 +284,83 @@ fun SettingsScreen(
                         shape = shapeFor(itemIndex)
                     )
                 }
-
-                // for player active:
-                Spacer(modifier = Modifier.height(32.dp))
             }
+
+                // Bluetooth tag override + Cache
+                item {
+                    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                    val context = LocalContext.current
+                    val btPrefs = remember { context.getSharedPreferences("kwhale_bt_override", android.content.Context.MODE_PRIVATE) }
+                    var btEnabled by remember { mutableStateOf(btPrefs.getBoolean("enabled", false)) }
+                    var btTemplate by remember { mutableStateOf(btPrefs.getString("template", "{artist} - {title}") ?: "{artist} - {title}") }
+                    var showBtDialog by remember { mutableStateOf(false) }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    ExpressiveSettingsGroup {
+                        val totalBtItems = 2
+                        fun shapeForBt(index: Int) =
+                            when (index) {
+                                0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
+                                1 -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                                else -> RoundedCornerShape(4.dp)
+                            }
+                        ExpressiveNavigationItem(
+                            title = "Подмена Bluetooth тегов",
+                            subtitle = if (btEnabled) "Шаблон: $btTemplate" else "Выключено",
+                            icon = Icons.Rounded.Bluetooth,
+                            colors = getCategoryColors(SettingsCategory.ABOUT, isDark),
+                            onClick = { showBtDialog = true },
+                            shape = shapeForBt(0)
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        ExpressiveNavigationItem(
+                            title = "Кешировать библиотеку",
+                            subtitle = "Скачать все треки для офлайн-прослушивания",
+                            icon = Icons.Rounded.Download,
+                            colors = getCategoryColors(SettingsCategory.LIBRARY, isDark),
+                            onClick = { },
+                            shape = shapeForBt(1)
+                        )
+                    }
+
+                    if (showBtDialog) {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showBtDialog = false },
+                            title = { Text("Подмена Bluetooth тегов") },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        androidx.compose.material3.Switch(
+                                            checked = btEnabled,
+                                            onCheckedChange = { btEnabled = it }
+                                        )
+                                        Text("Включить подмену")
+                                    }
+                                    Text("Переменные: {title}, {artist}, {album}", style = MaterialTheme.typography.bodySmall)
+                                    androidx.compose.material3.OutlinedTextField(
+                                        value = btTemplate,
+                                        onValueChange = { btTemplate = it },
+                                        label = { Text("Шаблон") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    btPrefs.edit().putBoolean("enabled", btEnabled).putString("template", btTemplate).apply()
+                                    showBtDialog = false
+                                }) { Text("Сохранить") }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { showBtDialog = false }) { Text("Отмена") }
+                            }
+                        )
+                    }
+                }
         }
         CollapsibleCommonTopBar(
                 title = stringResource(R.string.common_settings),

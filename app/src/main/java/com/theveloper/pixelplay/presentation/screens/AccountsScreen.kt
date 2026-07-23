@@ -227,10 +227,14 @@ fun AccountsScreen(
                             painterResource(R.drawable.ic_jellyfin)
                         } else if (account.service == ExternalServiceAccount.NAVIDROME) {
                             painterResource(R.drawable.ic_navidrome_md3)
+                        } else if (account.service == ExternalServiceAccount.KWHALE) {
+                            painterResource(R.drawable.ic_navidrome_md3)
                         } else null
                     )
                 }
-            } else {
+            }
+
+            if (uiState.disconnectedServices.isNotEmpty()) {
                 item {
                     EmptyAccountsCard(
                         disconnectedServices = uiState.disconnectedServices,
@@ -563,6 +567,7 @@ private fun EmptyAccountsCard(
                     ExternalServiceAccount.GOOGLE_DRIVE -> painterResource(R.drawable.rounded_drive_export_24)
                     ExternalServiceAccount.JELLYFIN -> painterResource(R.drawable.ic_jellyfin)
                     ExternalServiceAccount.NAVIDROME -> painterResource(R.drawable.ic_navidrome_md3)
+                    ExternalServiceAccount.KWHALE -> painterResource(R.drawable.ic_navidrome_md3)
                 }
                 FilledTonalButton(
                     onClick = { if (!isComingSoon) onConnect(service) },
@@ -655,6 +660,14 @@ private fun servicePalette(service: ExternalServiceAccount): ServicePalette {
             primaryActionContainer = Color(0xFFE3F2FD),
             primaryActionTint = Color(0xFF1565C0)
         )
+        ExternalServiceAccount.KWHALE -> ServicePalette(
+            iconContainer = MaterialTheme.colorScheme.primaryContainer,
+            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+            statusContainer = Color(0xFFE8F5E9),
+            statusTint = Color(0xFF2E7D32),
+            primaryActionContainer = MaterialTheme.colorScheme.primaryContainer,
+            primaryActionTint = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     }
 }
 
@@ -666,6 +679,7 @@ private fun accountIcon(service: ExternalServiceAccount): ImageVector {
         ExternalServiceAccount.QQ_MUSIC -> Icons.Rounded.MusicNote
         ExternalServiceAccount.NAVIDROME -> Icons.Rounded.CloudQueue
         ExternalServiceAccount.JELLYFIN -> Icons.Rounded.CloudQueue
+        ExternalServiceAccount.KWHALE -> Icons.Rounded.Link
     }
 }
 
@@ -721,6 +735,7 @@ private fun serviceDisplayName(service: ExternalServiceAccount): String {
         ExternalServiceAccount.QQ_MUSIC -> stringResource(R.string.auth_qq_title)
         ExternalServiceAccount.NAVIDROME -> stringResource(R.string.auth_subsonic_title)
         ExternalServiceAccount.JELLYFIN -> stringResource(R.string.auth_jellyfin_title)
+        ExternalServiceAccount.KWHALE -> "KWhale API"
     }
 }
 
@@ -782,6 +797,12 @@ private fun openService(
                     intent = Intent(context, JellyfinLoginActivity::class.java)
                 )
             }
+        }
+        ExternalServiceAccount.KWHALE -> {
+            safeStartActivity(
+                context = context,
+                intent = Intent(context, com.theveloper.pixelplay.presentation.kwhale.auth.KwhaleLoginActivity::class.java)
+            )
         }
     }
 }

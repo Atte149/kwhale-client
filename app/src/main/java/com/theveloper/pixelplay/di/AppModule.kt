@@ -165,7 +165,8 @@ object AppModule {
             PixelPlayDatabase.MIGRATION_38_39,
             PixelPlayDatabase.MIGRATION_39_40,
             PixelPlayDatabase.MIGRATION_40_41,
-            PixelPlayDatabase.MIGRATION_41_42
+            PixelPlayDatabase.MIGRATION_41_42,
+            PixelPlayDatabase.MIGRATION_42_43
         )
             .addCallback(PixelPlayDatabase.createRuntimeArtifactsCallback())
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
@@ -255,6 +256,12 @@ object AppModule {
     @Provides
     fun provideAiUsageDao(database: PixelPlayDatabase): AiUsageDao {
         return database.aiUsageDao()
+    }
+
+    @Singleton
+    @Provides
+    fun provideTagOverrideDao(database: PixelPlayDatabase): com.theveloper.pixelplay.data.database.TagOverrideDao {
+        return database.tagOverrideDao()
     }
 
     @Singleton
@@ -382,7 +389,8 @@ object AppModule {
         songRepository: SongRepository,
         favoritesDao: FavoritesDao,
         artistImageRepository: ArtistImageRepository,
-        folderTreeBuilder: FolderTreeBuilder
+        folderTreeBuilder: FolderTreeBuilder,
+        tagOverrideDao: com.theveloper.pixelplay.data.database.TagOverrideDao
     ): MusicRepository {
         return MusicRepositoryImpl(
             context = context,
@@ -397,7 +405,8 @@ object AppModule {
             songRepository = songRepository,
             favoritesDao = favoritesDao,
             artistImageRepository = artistImageRepository,
-            folderTreeBuilder = folderTreeBuilder
+            folderTreeBuilder = folderTreeBuilder,
+            tagOverrideDao = tagOverrideDao
         )
 
     }

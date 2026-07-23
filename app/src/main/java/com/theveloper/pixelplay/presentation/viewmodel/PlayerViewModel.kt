@@ -203,6 +203,8 @@ class PlayerViewModel @Inject constructor(
     private val connectivityStateHolder: ConnectivityStateHolder,
     private val sleepTimerStateHolder: SleepTimerStateHolder,
     private val searchStateHolder: SearchStateHolder,
+    private val kwhaleSearchStateHolder: com.theveloper.pixelplay.presentation.kwhale.KwhaleSearchStateHolder,
+    private val kwhaleAcquireStateHolder: com.theveloper.pixelplay.presentation.kwhale.KwhaleAcquireStateHolder,
     private val aiStateHolder: AiStateHolder,
     private val libraryStateHolder: LibraryStateHolder,
     private val folderNavigationStateHolder: FolderNavigationStateHolder,
@@ -1754,6 +1756,21 @@ class PlayerViewModel @Inject constructor(
         // Initialize SearchStateHolder
         searchStateHolder.initialize(viewModelScope)
 
+        // Initialize KwhaleSearchStateHolder
+        kwhaleSearchStateHolder.initialize(viewModelScope)
+        kwhaleAcquireStateHolder.initialize(viewModelScope)
+
+        // Collect KwhaleSearchStateHolder online results
+        viewModelScope.launch {
+            kwhaleSearchStateHolder.onlineResults.collect { onlineResults ->
+                _playerUiState.update {
+                    it.copy(
+                        onlineSearchResults = onlineResults
+                    )
+                }
+            }
+        }
+
         // Collect SearchStateHolder flows
         viewModelScope.launch {
             combine(
@@ -2214,6 +2231,44 @@ class PlayerViewModel @Inject constructor(
         startAtZero: Boolean = false
     ) = playbackDispatchStateHolder.playSongsShuffled(songsToPlay, queueName, playlistId, startAtZero)
 
+    fun playAllShuffled() {
+        viewModelScope.launch {
+            val allSongs = musicRepository.getAllSongsOnce()
+            if (allSongs.isNotEmpty()) {
+                playSongsShuffled(allSongs, "Все треки")
+            }
+        }
+    }
+
+    fun uploadTrackFromUri(uri: android.net.Uri) {
+        viewModelScope.launch {
+            try {
+                val cursor = context.contentResolver.query(uri, null, null, null, null)
+                cursor?.use {
+                    if (it.moveToFirst()) {
+                        val nameIndex = it.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                        val fileName = if (nameIndex >= 0) it.getString(nameIndex) else "upload.mp3"
+                        val tempFile = java.io.File(context.cacheDir, fileName)
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            java.io.FileOutputStream(tempFile).use { output ->
+                                input.copyTo(output)
+                            }
+                        }
+                        val result = kwhaleAcquireStateHolder.repository.uploadTrack(tempFile.absolutePath)
+                        if (result.isSuccess) {
+                            sendToast("Трек загружен: ${result.getOrThrow()}")
+                        } else {
+                            sendToast("Ошибка загрузки: ${result.exceptionOrNull()?.message}")
+                        }
+                        tempFile.delete()
+                    }
+                }
+            } catch (e: Exception) {
+                sendToast("Ошибка: ${e.message}")
+            }
+        }
+    }
+
     fun playExternalUri(uri: Uri) = playbackDispatchStateHolder.playExternalUri(uri)
 
     fun showPlayer() {
@@ -2564,10 +2619,14 @@ class PlayerViewModel @Inject constructor(
 
     fun onSearchQuerySubmitted(query: String) {
         searchStateHolder.onSearchQuerySubmitted(query)
+        if (query.isNotBlank()) {
+            kwhaleSearchStateHolder.performSearch(query)
+        }
     }
 
     fun performSearch(query: String) {
         searchStateHolder.performSearch(query)
+        kwhaleSearchStateHolder.performSearch(query)
     }
 
     fun deleteSearchHistoryItem(query: String) {
@@ -2576,6 +2635,44 @@ class PlayerViewModel @Inject constructor(
 
     fun clearSearchHistory() {
         searchStateHolder.clearSearchHistory()
+    }
+
+    fun acquireOnlineTrack(track: com.theveloper.pixelplay.data.network.kwhale.KwhaleTrack) {
+        kwhaleAcquireStateHolder.acquireTrack(track)
+    }
+
+    fun getOnlineAcquireStatus(provider: String, providerId: String): String? {
+        return kwhaleAcquireStateHolder.status(provider, providerId)
+    }
+
+    val onlineAcquireStatuses = kwhaleAcquireStateHolder.statuses
+
+    suspend fun resolveOnlineStream(provider: String, providerId: String): String? {
+        return kwhaleAcquireStateHolder.resolveStream(provider, providerId)
+    }
+
+    fun playOnlineTrack(track: com.theveloper.pixelplay.data.network.kwhale.KwhaleTrack) {
+        viewModelScope.launch {
+            val streamUrl = kwhaleAcquireStateHolder.playOnlineTrack(track)
+            if (streamUrl != null) {
+                val song = com.theveloper.pixelplay.data.model.Song(
+                    id = "${track.provider}:${track.providerId}",
+                    title = track.title,
+                    artist = track.artist,
+                    artistId = -1L,
+                    album = track.album ?: "",
+                    albumId = -1L,
+                    path = "",
+                    contentUriString = streamUrl,
+                    albumArtUriString = track.coverUrl,
+                    duration = 0L,
+                    mimeType = "audio/mpeg",
+                    bitrate = null,
+                    sampleRate = null
+                )
+                showAndPlaySong(song, listOf(song), "Online: ${track.artist}")
+            }
+        }
     }
 
     // --- AI Playlist Generation ---
