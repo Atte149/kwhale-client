@@ -1,209 +1,141 @@
-# PixelPlayer 🎵
+# 🐋 KWhale Client
 
-<p align="center">
-  <img src="assets/icon.png" alt="App Icon" width="128"/>
-</p>
-<p align="center">
-<a href="https://trendshift.io/repositories/15551" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15551" alt="PixelPlayerHQ%2FPixelPlayer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
-<p align="center">
-  <strong>A beautiful, feature-rich music player for Android</strong><br>
-  Built with Jetpack Compose and Material Design 3
-</p>
+**Native Android music player with KWhale API integration**
 
-<p align="center">
-  <img src="assets/screenshot1.jpg" alt="Screenshot 1" width="200" style="border-radius:26px;"/>
-  <img src="assets/screenshot2.jpg" alt="Screenshot 2" width="200" style="border-radius:26px;"/>
-  <img src="assets/screenshot3.jpg" alt="Screenshot 3" width="200" style="border-radius:26px;"/>
-  <img src="assets/screenshot4.jpg" alt="Screenshot 4" width="200" style="border-radius:26px;"/>
-</p>
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Android](https://img.shields.io/badge/Android-minSdk%2030-blue.svg?logo=android)](https://developer.android.com)
 
-<p align="center">
-    <a href="https://github.com/theovilardo/PixelPlayer/releases/latest">
-        <img src="https://img.shields.io/github/v/release/theovilardo/PixelPlayer?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest Release">
-    </a>
-    <a href="https://github.com/theovilardo/PixelPlayer/releases">
-        <img src="https://img.shields.io/github/downloads/theovilardo/PixelPlayer/total?logo=github&style=for-the-badge" alt="Total Downloads">
-    </a>
-    <img src="https://img.shields.io/badge/Android-11%2B-green?style=for-the-badge&logo=android" alt="Android 11+">
-    <img src="https://img.shields.io/badge/Kotlin-100%25-purple?style=for-the-badge&logo=kotlin" alt="Kotlin">
-</p>
-
----
-
-## ‼️ DISCLAIMER
-- No fork of this project will recieve support, if you use a fork, ask the forker to support you.
-
----
+KWhale Client is a fork of [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer)
+that adds KWhale API integration for online search, AI-powered recommendations,
+and track acquisition from multiple streaming services.
 
 ## ✨ Features
 
-### 🎨 Modern UI/UX
-- **Material You** - Dynamic color theming that adapts to your wallpaper
-- **Smooth Animations** - Fluid transitions and micro-interactions
-- **Customizable UI** - Adjustable corner radius and navigation bar settings
-- **Dark/Light Theme** - Automatic or manual theme switching
-- **Album Art Colors** - Dynamic color extraction from album artwork
+### From PixelPlayer (upstream)
+- Material 3 Expressive design system
+- Jetpack Compose UI with dynamic color
+- Media3 ExoPlayer + FFmpeg audio engine
+- Subsonic API compatibility (works with Gonic, Navidrome, etc.)
+- Multi-value artist tag support
+- Lyrics (LRCLIB + Subsonic)
+- Equalizer
+- Tag editor (chip-based multi-artist)
+- Android Auto
+- Glance widgets
+- Backup/restore
+- Sleep timer
+- Crossfade transitions
 
-### 🎵 Powerful Playback
-- **Media3 ExoPlayer** - Industry-leading audio engine with FFmpeg support
-- **Background Playback** - Full media session integration
-- **Queue Management** - Drag-and-drop reordering
-- **Shuffle & Repeat** - All playback modes supported
-- **Gapless Playback** - Seamless transitions between tracks
-- **Custom Transitions** - Configure crossfades between songs
+### KWhale additions
+- **Online Search** — Search across ICM, Yandex Music, SoundCloud
+- **Track Acquire** — Download tracks from online sources to your library
+- **AI Recommendations** — "For You" screen with prompt-based playlist generation
+- **KWhale Login** — Separate account connection for KWhale API
+- **Source Badges** — Visual indicators for track origin (ICM/YM/SC)
+- **Download Progress** — Real-time progress bars during acquisition
+- **Bluetooth Tag Override** — Custom metadata sent to Bluetooth devices
+- **Russian Localization** — Full Russian UI for all KWhale features
+- **Tag Override** — Local tag overrides for cloud tracks (no file modification needed)
 
-### 📚 Library Management
-- **Multi-format Support** - MP3, FLAC, AAC, OGG, WAV, and more
-- **Browse By** - Songs, Albums, Artists, Genres, Folders
-- **Smart Artist Parsing** - Configurable delimiters for multi-artist tracks
-- **Album Artist Grouping** - Proper album organization
-- **Folder Filtering** - Choose which directories to scan
+## 🚀 Installation
 
-### 🔍 Discovery & Organization
-- **Full-text Search** - Search across your entire library
-- **Daily Mix** - AI-powered personalized playlist based on listening habits
-- **Playlists** - Create and manage custom playlists
-- **Statistics** - Track your listening history and habits
+### Download APK
 
-### 🎤 Lyrics
-- **Synchronized Lyrics** - LRC format via LRCLIB API
-- **Lyrics Editing** - Modify or add lyrics to your tracks
-- **Scrolling Display** - Follow along as you listen
+Download the latest release from [GitHub Releases](https://github.com/Atte149/kwhale-client/releases).
 
-### 🖼️ Artist Artwork
-- **Deezer Integration** - Automatic artist images from Deezer API
-- **Smart Caching** - Memory (LRU) + database caching for offline access
-- **Fallback Icons** - Beautiful placeholders when images unavailable
+### Build from source
 
-### 📲 Connectivity
-- **Chromecast** - Stream to your TV or smart speakers
-- **Android Auto** - Full Android Auto support for in-car playback (Soon)
-- **Widgets** - Home screen control with Glance widgets
+```bash
+git clone https://github.com/Atte149/kwhale-client.git
+cd kwhale-client
 
-### ⚙️ Advanced Features
-- **Tag Editor** - Edit metadata with TagLib (MP3, FLAC, M4A support)
-- **AI Playlists** - Generate playlists with AI (Supports Gemini, Deepseek, OpenAI, etc.)
+# Requires JDK 21
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew assembleRelease
 
----
-
-## 🛠️ Tech Stack
-
-| Category | Technology |
-|----------|------------|
-| **Language** | [Kotlin](https://kotlinlang.org/) 100% |
-| **UI Framework** | [Jetpack Compose](https://developer.android.com/jetpack/compose) |
-| **Design System** | [Material Design 3](https://m3.material.io/) |
-| **Audio Engine** | [Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3) + FFmpeg |
-| **Architecture** | MVVM with StateFlow/SharedFlow |
-| **DI** | [Hilt](https://dagger.dev/hilt/) |
-| **Database** | [Room](https://developer.android.com/training/data-storage/room) |
-| **Networking** | [Retrofit](https://square.github.io/retrofit/) + OkHttp |
-| **Image Loading** | [Coil](https://coil-kt.github.io/coil/) |
-| **Async** | Kotlin Coroutines & Flow |
-| **Background Tasks** | WorkManager |
-| **Metadata** | [TagLib](https://github.com/nicholaus/taglib-android) |
-| **Widgets** | [Glance](https://developer.android.com/jetpack/compose/glance) |
-
----
-
-## 📱 Requirements
-
-- **Android 11** (API 30) or higher
-- **6GB RAM** recommended for smooth performance
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Android Studio Ladybug | 2024.2.1 or newer
-- Android SDK 29+
-- JDK 11+
-
-### Installation
-
-1. **Clone the repository**
-   ```sh
-   git clone https://github.com/theovilardo/PixelPlayer.git
-   ```
-
-2. **Open in Android Studio**
-   - Open Android Studio
-   - Select "Open an Existing Project"
-   - Navigate to the cloned directory
-
-3. **Sync and Build**
-   - Wait for Gradle to sync dependencies
-   - Build the project (Build → Make Project)
-
-4. **Run**
-   - Connect a device or start an emulator
-   - Click Run (▶️)
-
----
-
-## ⬇️ Download
-
-<p align="center">
-  <a href="https://github.com/theovilardo/PixelPlayer/releases/latest">
-    <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="60">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.theveloper.pixelplay%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ftheovilardo%2FPixelPlayer%22%2C%22author%22%3A%22theovilardo%22%2C%22name%22%3A%22PixelPlayer%22%2C%22supportFixedAPKURL%22%3Afalse%7D">
-    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="50">
-  </a>
-</p>
-
----
-
-## 📂 Project Structure
-
-```
-app/src/main/java/com/theveloper/pixelplay/
-├── data/
-│   ├── database/       # Room entities, DAOs, migrations
-│   ├── model/          # Domain models (Song, Album, Artist, etc.)
-│   ├── network/        # API services (LRCLIB, Deezer)
-│   ├── preferences/    # DataStore preferences
-│   ├── repository/     # Data repositories
-│   ├── service/        # MusicService, HTTP server
-│   └── worker/         # WorkManager sync workers
-├── di/                 # Hilt dependency injection modules
-├── presentation/
-│   ├── components/     # Reusable Compose components
-│   ├── navigation/     # Navigation graph
-│   ├── screens/        # Screen composables
-│   └── viewmodel/      # ViewModels
-├── ui/
-│   ├── glancewidget/   # Home screen widgets
-│   └── theme/          # Colors, typography, theming
-└── utils/              # Extensions and utilities
+# APK: app/build/outputs/apk/release/app-release.apk
 ```
 
----
+### Setup
 
-## 🤝 Contributing
+1. Install KWhale server ([github.com/Atte149/kwhale](https://github.com/Atte149/kwhale))
+2. Open KWhale app → Settings → Accounts → Subsonic → Connect
+   - Server URL: `https://music.your-domain.com`
+   - Username/Password: your Gonic credentials
+3. Settings → Accounts → KWhale API → Connect
+   - Same server URL, same credentials
+4. Library syncs automatically, For You screen loads recommendations
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+## 🛠 Tech Stack
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+| Component | Technology |
+|-----------|-----------|
+| Language | Kotlin 100% |
+| UI | Jetpack Compose + Material 3 Expressive |
+| Architecture | MVVM + StateFlow/SharedFlow |
+| DI | Hilt |
+| Database | Room |
+| Network | Retrofit + OkHttp + Gson |
+| Audio | Media3 ExoPlayer + FFmpeg |
+| Images | Coil |
+| Async | Kotlin Coroutines & Flow |
+| Background | WorkManager |
+| Widgets | Glance |
 
----
+## 🏗 Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  KWhale Client (Android, Kotlin/Compose)                  │
+├──────────────┬──────────────────────────────────────────┤
+│  Subsonic API │  KWhale REST API                          │
+│  (Gonic)      │  (FastAPI backend)                        │
+│  • Browse     │  • Online search (ICM/Yandex/SoundCloud)  │
+│  • Stream     │  • Acquire (download to library)           │
+│  • Cover art  │  • Recommendations (AI-powered)            │
+│  • Playlists  │  • Lyrics fallback                         │
+│  • Scrobble   │  • Playback events                         │
+└──────────────┴──────────────────────────────────────────┘
+```
+
+## 🔧 Configuration
+
+### KWhale API Service
+
+The KWhale API integration uses a `KwhaleUrlInterceptor` that dynamically
+rewrites request URLs based on the saved server URL. This means:
+
+- **Base URL** is a placeholder (`http://localhost:19000/`)
+- **Interceptor** reads `base_url` and `token` from SharedPreferences
+- **Auth** — Bearer token, obtained via `POST /api/auth/login`
+- **Session** — Cached health check (5 min), auto re-login on failure
+
+### ProGuard
+
+KWhale model classes are kept from R8 stripping:
+```proguard
+-keep class com.theveloper.pixelplay.data.network.kwhale.** { *; }
+```
+
+## 📱 Screens
+
+| Screen | Description |
+|--------|-------------|
+| For You | AI recommendations with prompt input, tabs (hybrid/discovery) |
+| Search | Unified search: library + online (ICM/Yandex/SoundCloud) |
+| Library | Local tracks with shuffle + upload buttons |
+| Online Album | Track list + download all + individual acquire |
+| Online Artist | Top tracks + albums + similar artists |
+| Settings | Bluetooth tag override, cache library, accounts |
+| Tag Editor | Chip-based multi-artist editor |
 
 ## 📄 License
 
-This project is licensed under a Proprietary License - see the [LICENSE](LICENSE) file for details.
+MIT License — see [LICENSE](LICENSE).
 
----
+Based on [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) by [theovilardo](https://github.com/theovilardo).
 
-<p align="center">
-  Made with ❤️ by <a href="https://github.com/theovilardo">theovilardo</a>
-</p>
+## 🔗 Related
+
+- [KWhale Server](https://github.com/Atte149/kwhale) — Backend (FastAPI + Gonic + Celery)
+- [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) — Upstream project
+- [Gonic](https://github.com/sentriz/gonic) — Subsonic server
