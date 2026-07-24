@@ -67,7 +67,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.dueattendant149.kwhale"
+        applicationId = "org.kwhale.app"
         minSdk = 30
         targetSdk = 37
         versionCode = (project.findProperty("APP_VERSION_CODE") as? String)?.toInt() ?: 1
@@ -86,9 +86,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("$rootDir/kwhale-release.jks")
-            storePassword = keystoreProperties.getProperty("storePassword") ?: "melorise"
+            storePassword = keystoreProperties.getProperty("storePassword") ?: "kwhale"
             keyAlias = keystoreProperties.getProperty("keyAlias") ?: "kwhale"
-            keyPassword = keystoreProperties.getProperty("keyPassword") ?: "melorise"
+            keyPassword = keystoreProperties.getProperty("keyPassword") ?: "kwhale"
         }
     }
 

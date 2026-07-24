@@ -135,7 +135,7 @@ fun KwhaleLoginScreen(
     viewModel: KwhaleLoginViewModel = hiltViewModel(),
     onClose: () -> Unit
 ) {
-    var serverUrl by remember { mutableStateOf("https://music.dueattendant149.org") }
+    var serverUrl by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
@@ -217,7 +217,7 @@ fun KwhaleLoginScreen(
                 value = serverUrl,
                 onValueChange = { serverUrl = it },
                 label = { Text("Адрес сервера") },
-                placeholder = { Text("https://music.dueattendant149.org") },
+                placeholder = { Text("https://music.example.com") },
                 leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(20.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
