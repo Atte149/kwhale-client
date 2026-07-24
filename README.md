@@ -9,6 +9,8 @@ KWhale Client is a fork of [PixelPlayer](https://github.com/PixelPlayerHQ/PixelP
 that adds KWhale API integration for online search, AI-powered recommendations,
 and track acquisition from multiple streaming services.
 
+Warning: This is experimental software, primarily built with AI.
+
 ## ✨ Features
 
 ### From PixelPlayer (upstream)
